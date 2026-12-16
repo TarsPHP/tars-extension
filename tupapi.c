@@ -1299,6 +1299,7 @@ PHP_METHOD(tup,decodeReqPacket) {
     int iRequestId;
     iRequestId = unpack->iRequestId;
     add_assoc_long(return_value,"iRequestId",iRequestId);
+    add_assoc_long(return_value,"cPacketType",unpack->cPacketType);
 
     char *sServantName = NULL;
     sServantName = JString_data(unpack->sServantName);

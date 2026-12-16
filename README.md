@@ -2,6 +2,12 @@
 
 # phptars extension Introduction
 
+Rebuild and reload the extension before using numeric vectors. Earlier builds could crash when pushing multi-byte values. See [vector_numeric.phpt](tests/basic/vector_numeric.phpt).
+
+## Optional scalar defaults
+
+On PHP 7 and later, reload the rebuilt extension and regenerate bindings with the updated tarsc. A scalar matching the type and value of its optional field’s `default` metadata is omitted on write and restored on read when absent. Required fields and older bindings without this metadata retain their existing behavior. Tested on 64-bit PHP 8.2.
+
 ## PHP extension capability description
 
 In order to realize the whole system of tars package and unpacking and tup encoding and decoding in the extension, PHP extension mainly does three things:
@@ -211,9 +217,9 @@ $reqBuffer = \TUPAPI::encode(
                          $statuses=[],
                          $bufs)
 //Server receiving and unpacking
-$ret = \TUPAPI::decodeReqPacket($respBuffer)
-$code = $ret['iRet']
-$buf = $ret['sBuffer']
+$ret = \TUPAPI::decodeReqPacket($respBuffer);
+$oneway = $ret['cPacketType'] === 1; // Dispatch one-way calls without sending a response.
+$buf = $ret['sBuffer'];
 
 //Service end return package encodeRspPacket
 $reqBuffer = \TUPAPI::encodeRspPacket(

@@ -2,6 +2,12 @@
 
 # phptars 扩展使用说明
 
+使用数值向量时请重新编译并加载当前扩展。旧版 pushBack 在部分平台处理多字节数值时可能崩溃。回归测试见 [vector_numeric.phpt](tests/basic/vector_numeric.phpt)。
+
+## 可选标量的缺省值
+
+PHP 7 及以上的扩展识别新版 tarsc 在可选标量字段上生成的 `default` 元数据。值与声明的缺省值类型和值相同时，编码省略整个字段。缺少该字段时，解码结果数组包含其缺省值。显式传入的非缺省零值或空串仍保留。必选字段和未声明该元数据的旧绑定保持原行为。升级时先重新编译并加载扩展，再更新生成代码。已在 64 位 PHP 8.2 上验证。
+
 ## php扩展能力说明
 为了在扩展中实现tars打包解包和tup编码解码的全部体系,所以php扩展主要做了三件事情:
 * 将tars的所有数据结构进行了扩展类型的映射
@@ -154,9 +160,9 @@ $reqBuffer = \TUPAPI::encode(
                          $statuses=[],
                          $bufs)
 //服务端收包，解包
-$ret = \TUPAPI::decodeReqPacket($respBuffer)
-$code = $ret['iRet']
-$buf = $ret['sBuffer']
+$ret = \TUPAPI::decodeReqPacket($respBuffer);
+$oneway = $ret['cPacketType'] === 1; // 单向调用仍执行方法，服务端无需回包。
+$buf = $ret['sBuffer'];
 
 //服务端回包，打包encodeRspPacket
 $reqBuffer = \TUPAPI::encodeRspPacket(
