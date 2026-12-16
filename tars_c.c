@@ -1275,7 +1275,7 @@ Int32 Tars_readStringLen(char* src)
 	return 0;
 }
 
-Int32 Tars_readString(char* src, char ** output)
+Int32 Tars_readString(char* src, char *output)
 {
     helper h;
     memcpy(&h, src, sizeof(h));
