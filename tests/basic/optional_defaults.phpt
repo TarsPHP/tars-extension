@@ -34,14 +34,14 @@ $new->label = "";
 $zero = TUPAPI::putStruct(0, $new, 1);
 echo bin2hex($zero), "\n";
 foreach ([$explicit, $zero, $omitted] as $raw) {
-    echo json_encode(TUPAPI::getStruct(0, $new, $raw, true, 1)), "\n";
+    echo serialize(TUPAPI::getStruct(0, $new, $raw, true, 1)), "\n";
 }
-echo json_encode(TUPAPI::getStruct(0, $old, $omitted, true, 1)), "\n";
+echo serialize(TUPAPI::getStruct(0, $old, $omitted, true, 1)), "\n";
 ?>
 --EXPECT--
 0a00051601610b 0a0b
 0a0c16000b
-{"priority":5,"label":"a"}
-{"priority":0,"label":""}
-{"priority":5,"label":"a"}
-[]
+a:2:{s:8:"priority";i:5;s:5:"label";s:1:"a";}
+a:2:{s:8:"priority";i:0;s:5:"label";s:0:"";}
+a:2:{s:8:"priority";i:5;s:5:"label";s:1:"a";}
+a:0:{}
