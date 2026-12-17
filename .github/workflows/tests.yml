@@ -2,7 +2,7 @@ name: Extension tests
 
 on:
   push:
-    branches: [master]
+    branches: [master, codex/tarsc-v1]
   pull_request:
 
 permissions:
