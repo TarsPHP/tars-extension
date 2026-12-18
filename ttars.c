@@ -500,6 +500,15 @@ int struct_packer_wrapper(TarsOutputStream * o, void * struct_ptr) {
                         } else {
                             return ERR_STATIC_TYPE_NOT_LONG_ERROR;
                         }
+                        // Only new generated bindings declare scalar defaults.
+                        // A missing tag and an explicit zero are distinct.
+                        if (!is_required && IS_BASE_TYPE(real_type)) {
+                            zval *def = zend_hash_str_find(Z_ARRVAL_P(attributes), ZEND_STRL("default"));
+                            if (def && fast_is_identical_function(val, def)) {
+                                ret = TARS_SUCCESS;
+                                continue;
+                            }
+                        }
                         // 此时的val是真正从类中获取到的对象
 
                         // 如果是struct类型
@@ -1095,8 +1104,13 @@ int struct_unpacker_wrapper(TarsInputStream * is, zval * this_ptr,void ** zv) {
                             ret = unpacker_dispatch[real_type](is, tag, is_required, type, (void **)&prop);
                         }
 
-                        if(ret == -6) continue;
-                        else if (ret != TARS_SUCCESS) return ret;
+                        if (ret == TARS_DECODE_EOPNEXT && !is_required) {
+                            zval *def = zend_hash_str_find(Z_ARRVAL_P(attributes), ZEND_STRL("default"));
+                            if (!def || !IS_BASE_TYPE(real_type)) continue;
+                            ZVAL_COPY(prop, def);
+                        } else if (ret != TARS_SUCCESS) {
+                            return ret;
+                        }
                         // 获取其中的值
                         my_zend_hash_add(Z_ARRVAL_P(ret_zv), name_key, strlen(name_key)+1, (void **)&prop, sizeof(zval *), NULL);
                     }
@@ -1721,7 +1735,11 @@ PHP_METHOD(tars_vector, pushBack) {
         sub = my_zend_read_property(tars_vector_ce, getThis(), ZEND_STRL(TARS_PROP_TYPE_CLASS), 1 TSRMLS_CC);
         ret = packer_dispatch[obj->t](value, out, 0, sub);
     }
-    else ret = packer_dispatch[obj->t](value, out, 0, (void *)&b);
+    else {
+        /* Only vector<char> needs a scalar copy. Other packers write wider
+         * values and must write exclusively to the output stream. */
+        ret = packer_dispatch[obj->t](value, out, 0, IS_JSTRING(obj->t) ? &b : NULL);
+    }
     if (ret != TARS_SUCCESS) {
         PACK_EXCEPTION(ret, "Vector");
         goto do_clean;

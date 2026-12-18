@@ -1,5 +1,5 @@
 --TEST--
-basic: wup exception
+basic: tup exception
 
 --SKIPIF--
 <?php require __DIR__ . "/../include/skipif.inc"; ?>
