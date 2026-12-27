@@ -522,6 +522,14 @@ PHP_METHOD(tup,encode) {
 
         TarsOutputStream_writeMap(os_tmp,map_wrapper,0);
     } 
+    else if (iVersion == 2 && zend_hash_num_elements(Z_ARRVAL_P(inbuf_arr)) == 0) {
+        /* An unsupported-version reply still needs a valid empty attribute map. */
+        ret = TarsOutputStream_writeMap(os_tmp, map_wrapper, 0);
+        if (ret) {
+            ENCODE_BUF_EXCEPTION();
+            goto do_clean;
+        }
+    }
     else if (iVersion == 1) {
 #if PHP_MAJOR_VERSION < 7
         HashTable *inbuf_ht = Z_ARRVAL_P(inbuf_arr);
